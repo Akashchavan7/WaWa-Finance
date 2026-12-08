@@ -140,17 +140,38 @@ export function Enquiry() {
   });
 
   return (
-    <section id={enquiry.id} aria-labelledby="enquiry-title" className="py-28 md:py-40">
+    <section id={enquiry.id} aria-labelledby="enquiry-title" className="pb-28 md:pb-40">
       <div className="container-wide">
-        <div className="mx-auto max-w-[64rem]">
-          <Reveal>
-            <p className="eyebrow text-gold-dark">{enquiry.eyebrow}</p>
-            <h2 id="enquiry-title" className="mt-5 font-serif text-[clamp(2.75rem,5.5vw,5rem)] leading-tight">
+        <Reveal y={40}>
+        <div className="grid overflow-hidden rounded-[2rem] border border-line bg-white shadow-[0_40px_80px_-50px_rgba(11,17,30,0.45)] lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="on-dark relative isolate overflow-hidden bg-navy p-8 text-ivory md:p-12 lg:p-14">
+            <div aria-hidden className="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-gold/20 blur-3xl" />
+            <p className="eyebrow text-gold">{enquiry.eyebrow}</p>
+            <h2 id="enquiry-title" className="mt-5 font-serif text-[clamp(2.5rem,4.5vw,4rem)] leading-[1.02]">
               {enquiry.title}
             </h2>
-          </Reveal>
+            <ol className="mt-10 space-y-7">
+              {enquiry.steps.map((s, i) => (
+                <li key={s.title} className="flex gap-5">
+                  <span className="font-serif text-3xl leading-none text-gold italic">{i + 1}</span>
+                  <span>
+                    <span className="block font-serif text-xl">{s.title}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-ivory/65">{s.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-10 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-ivory/55">
+              Funding approval and investment returns are not guaranteed.
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-10" aria-describedby={`${uid}-status`}>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="p-8 md:p-12 lg:p-14"
+            aria-describedby={`${uid}-status`}
+          >
             <fieldset>
               <legend className="sr-only">I am</legend>
               <div className="flex flex-wrap gap-3">
@@ -162,7 +183,7 @@ export function Enquiry() {
                       'has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-dark',
                       role === r.value
                         ? 'border-navy bg-navy text-ivory'
-                        : 'border-navy/40 text-navy hover:border-navy',
+                        : 'border-navy/25 text-navy hover:border-navy',
                     )}
                   >
                     <input
@@ -179,7 +200,7 @@ export function Enquiry() {
               </div>
             </fieldset>
 
-            <div className="mt-12 grid gap-x-12 gap-y-9 md:grid-cols-2">
+            <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
               <Field id={fid('fullName')} label="Full name" error={errors.fullName}>
                 <input
                   id={fid('fullName')}
@@ -260,7 +281,7 @@ export function Enquiry() {
               </label>
             </div>
 
-            <div className="mt-12">
+            <div className="mt-10">
               <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted">
                 <input
                   type="checkbox"
@@ -278,7 +299,7 @@ export function Enquiry() {
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-6">
-              <PillButton type="submit" disabled={status === 'sending'}>
+              <PillButton type="submit" variant="gold" disabled={status === 'sending'}>
                 {status === 'sending' ? 'Sending' : enquiry.submit}
               </PillButton>
             </div>
@@ -298,6 +319,7 @@ export function Enquiry() {
             </div>
           </form>
         </div>
+        </Reveal>
       </div>
     </section>
   );

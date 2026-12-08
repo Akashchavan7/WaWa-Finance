@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.seo.title,
     description: site.seo.description,
-    images: [{ url: site.seo.ogImage, width: 2400, height: 1600, alt: site.banner.image.alt }],
+    images: [{ url: site.seo.ogImage, alt: site.hero.background.alt }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -73,7 +73,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <ScrollProgress />
           <Header />
-          <main id="main">{children}</main>
+          <main
+            id="main"
+            className="relative z-10 bg-ivory tall:rounded-b-[3rem] tall:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.5)]"
+          >
+            {children}
+          </main>
           <Footer />
         </Providers>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

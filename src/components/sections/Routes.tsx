@@ -5,13 +5,14 @@ import clsx from 'clsx';
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { site } from '@/content/site';
 import { Reveal } from '@/components/ui/Reveal';
+import { Icon } from '@/components/ui/Icon';
 
 type Tone = (typeof site.routes.items)[number]['tone'];
 
-const toneStyles: Record<Tone, { card: string; number: string; text: string }> = {
-  navy: { card: 'bg-navy text-ivory on-dark', number: 'text-gold', text: 'text-ivory/70' },
-  sand: { card: 'bg-sand text-navy', number: 'text-gold-dark', text: 'text-muted' },
-  white: { card: 'bg-white text-navy', number: 'text-gold-dark', text: 'text-muted' },
+const toneStyles: Record<Tone, { card: string; number: string; text: string; icon: string }> = {
+  navy: { card: 'bg-navy text-ivory on-dark', number: 'text-gold', text: 'text-ivory/70', icon: 'border-gold/40 text-gold' },
+  sand: { card: 'bg-sand text-navy', number: 'text-gold-dark', text: 'text-muted', icon: 'border-gold-dark/30 text-gold-dark' },
+  white: { card: 'bg-white text-navy border border-line', number: 'text-gold-dark', text: 'text-muted', icon: 'border-gold-dark/30 text-gold-dark' },
 };
 
 function RouteCard({
@@ -39,7 +40,7 @@ function RouteCard({
       <motion.article
         style={{ scale }}
         className={clsx(
-          'grid min-h-[19rem] origin-top items-center gap-6 rounded-[1.25rem] px-8 py-12 shadow-[0_-18px_50px_-30px_rgba(11,17,30,0.35)] md:min-h-[22rem] md:grid-cols-[1fr_2fr] md:px-16',
+          'relative grid min-h-[19rem] origin-top items-center gap-6 rounded-[1.75rem] px-8 py-12 shadow-[0_-18px_50px_-30px_rgba(11,17,30,0.35)] md:min-h-[22rem] md:grid-cols-[1fr_2fr] md:px-16',
           styles.card,
         )}
       >
@@ -48,6 +49,12 @@ function RouteCard({
           className={clsx('font-serif text-[clamp(4.5rem,8vw,7.5rem)] leading-none italic', styles.number)}
         >
           {index + 1}
+        </span>
+        <span
+          aria-hidden
+          className={clsx('absolute top-8 right-8 grid size-14 place-items-center rounded-full border md:top-10 md:right-12 md:size-16', styles.icon)}
+        >
+          <Icon name={item.icon} className="size-6" />
         </span>
         <div className="max-w-xl">
           <h3 className="font-serif text-[clamp(2rem,3.4vw,3rem)] leading-tight">
