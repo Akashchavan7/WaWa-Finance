@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { site } from '@/content/site';
 import { EASE_LUXE } from '@/lib/motion';
 import { Logo } from '@/components/ui/Logo';
@@ -31,25 +31,57 @@ function useActiveSection() {
   return active;
 }
 
+/** Two-line burger that folds into a cross. */
+function Burger({ open }: { open: boolean }) {
+  return (
+    <span aria-hidden className="relative block h-3 w-5">
+      <span
+        className={clsx(
+          'absolute left-0 h-[1.5px] w-5 rounded-full bg-current transition-transform duration-300 ease-[var(--ease-luxe)]',
+          open ? 'top-[5px] rotate-45' : 'top-0',
+        )}
+      />
+      <span
+        className={clsx(
+          'absolute left-0 h-[1.5px] rounded-full bg-current transition-[transform,width] duration-300 ease-[var(--ease-luxe)]',
+          open ? 'top-[5px] w-5 -rotate-45' : 'top-[10px] w-3',
+        )}
+      />
+    </span>
+  );
+}
+
 export function Header() {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 24));
 
-  // Mobile menu: lock page scroll, close on Escape, move focus in and back out.
+  // Drawer: lock page scroll, close on Escape, keep focus inside, return it to the toggle.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
     const prevOverflow = root.style.overflow;
     root.style.overflow = 'hidden';
-    firstLinkRef.current?.focus();
+    const panel = panelRef.current;
+    panel?.querySelector<HTMLElement>('a, button')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Tab' || !panel) return;
+      const items = panel.querySelectorAll<HTMLElement>('a, button');
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     const toggle = toggleRef.current;
@@ -59,6 +91,14 @@ export function Header() {
       toggle?.focus();
     };
   }, [open]);
+
+  // Close the drawer if the window grows past the breakpoint.
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 64rem)');
+    const onChange = () => mql.matches && setOpen(false);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
 
   return (
     <>
@@ -78,19 +118,31 @@ export function Header() {
             <Logo />
           </Link>
 
-          <nav aria-label="Primary" className="hidden xl:block">
-            <ul className="flex items-center gap-8 text-[0.8125rem] font-medium">
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul
+              className={clsx(
+                'flex items-center gap-1 rounded-full border p-1.5 text-[0.8125rem] font-medium transition-colors duration-500',
+                scrolled ? 'border-navy/10 bg-white/50' : 'border-navy/10 bg-white/40 backdrop-blur-md',
+              )}
+            >
               {site.nav.map((item) => {
                 const isActive = active === item.href.slice(1);
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="relative">
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active"
+                        aria-hidden
+                        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-navy shadow-[0_6px_18px_-8px_rgba(11,17,30,0.7)]"
+                      />
+                    )}
                     <Link
                       href={`/${item.href}`}
                       aria-current={isActive ? 'true' : undefined}
                       className={clsx(
-                        'relative py-2 transition-colors hover:text-gold-dark',
-                        'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-500',
-                        isActive ? 'text-gold-dark after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100',
+                        'relative block rounded-full px-4 py-2 transition-colors duration-300',
+                        isActive ? 'text-ivory' : 'text-navy/75 hover:text-navy',
                       )}
                     >
                       {item.label}
@@ -116,9 +168,9 @@ export function Header() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              className="grid size-11 place-items-center rounded-full border border-navy/15 bg-white/60 backdrop-blur transition-colors hover:bg-navy hover:text-ivory xl:hidden"
+              className="grid size-11 place-items-center rounded-full border border-navy/15 bg-white/70 text-navy backdrop-blur transition-colors hover:bg-navy hover:text-ivory lg:hidden"
             >
-              <Menu aria-hidden strokeWidth={1.6} className="size-5" />
+              <Burger open={open} />
             </button>
           </div>
         </div>
@@ -126,69 +178,110 @@ export function Header() {
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            id="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            initial={{ clipPath: 'circle(0% at calc(100% - 3rem) 2.5rem)' }}
-            animate={{ clipPath: 'circle(150% at calc(100% - 3rem) 2.5rem)' }}
-            exit={{ clipPath: 'circle(0% at calc(100% - 3rem) 2.5rem)' }}
-            transition={{ duration: 0.7, ease: EASE_LUXE }}
-            className="on-dark fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-navy text-ivory xl:hidden"
-          >
-            <div aria-hidden className="pointer-events-none absolute -top-40 -right-40 size-[32rem] rounded-full bg-gold/15 blur-3xl" />
-            <div className="container-wide flex h-18 items-center justify-between md:h-20">
-              <Logo tone="light" />
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close menu"
-                className="grid size-11 place-items-center rounded-full border border-ivory/20 transition-colors hover:bg-ivory hover:text-navy"
-              >
-                <X aria-hidden strokeWidth={1.6} className="size-5" />
-              </button>
-            </div>
-            <nav aria-label="Mobile" className="container-wide flex flex-1 flex-col justify-center py-10">
-              <ul className="space-y-1">
-                {site.nav.map((item, i) => (
-                  <motion.li
-                    key={item.href}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: EASE_LUXE, delay: 0.15 + i * 0.05 }}
-                  >
-                    <Link
-                      ref={i === 0 ? firstLinkRef : undefined}
-                      href={`/${item.href}`}
-                      onClick={() => setOpen(false)}
-                      className="flex items-baseline gap-4 py-2 font-serif text-[clamp(2.25rem,8vw,3.5rem)] leading-tight transition-colors hover:text-gold"
-                    >
-                      <span className="font-sans text-xs text-gold">{String(i + 1).padStart(2, '0')}</span>
-                      {item.label}
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
+          <div key="drawer" className="fixed inset-0 z-[80] lg:hidden">
+            {/* Backdrop: a plain tint, no blur, so it stays cheap on phones. */}
+            <motion.button
+              type="button"
+              tabIndex={-1}
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="absolute inset-0 cursor-default bg-navy/45"
+            />
+
+            <motion.div
+              ref={panelRef}
+              id="mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.45, ease: EASE_LUXE }}
+              className="absolute inset-y-0 right-0 flex w-[min(88vw,24rem)] flex-col bg-ivory shadow-[-30px_0_60px_-30px_rgba(11,17,30,0.45)] will-change-transform"
+            >
+              {/* Hairline gold edge */}
+              <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-gold/0 via-gold/70 to-gold/0" />
+
+              <div className="flex h-18 items-center justify-between px-6 md:h-20">
+                <Logo />
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close menu"
+                  className="grid size-10 place-items-center rounded-full border border-navy/15 text-navy transition-colors hover:bg-navy hover:text-ivory"
+                >
+                  <X aria-hidden strokeWidth={1.6} className="size-4" />
+                </button>
+              </div>
+
+              <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 pt-4">
+                <p className="eyebrow mb-3 text-muted">Menu</p>
+                <ul className="border-t border-line">
+                  {site.nav.map((item, i) => {
+                    const isActive = active === item.href.slice(1);
+                    return (
+                      <motion.li
+                        key={item.href}
+                        initial={{ opacity: 0, x: 16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, ease: EASE_LUXE, delay: 0.12 + i * 0.04 }}
+                        className="border-b border-line"
+                      >
+                        <Link
+                          href={`/${item.href}`}
+                          onClick={() => setOpen(false)}
+                          aria-current={isActive ? 'true' : undefined}
+                          className="group flex items-center gap-4 py-4"
+                        >
+                          <span className={clsx('w-5 text-[0.6875rem] tabular-nums', isActive ? 'text-gold-dark' : 'text-muted/70')}>
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span
+                            className={clsx(
+                              'flex-1 font-serif text-[1.65rem] leading-none transition-colors',
+                              isActive ? 'text-gold-dark' : 'text-navy group-hover:text-gold-dark',
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                          <ArrowUpRight
+                            aria-hidden
+                            strokeWidth={1.5}
+                            className="size-4 text-navy/40 transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold-dark"
+                          />
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="mt-10 flex flex-wrap gap-3"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: EASE_LUXE, delay: 0.3 }}
+                className="space-y-2.5 border-t border-line bg-sand/40 px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
               >
-                {site.headerCtas.map((c) => (
+                {[...site.headerCtas].reverse().map((c) => (
                   <IntentLink
                     key={c.label}
                     intent={c.role}
-                    variant={c.variant === 'outline' ? 'outline-light' : c.variant}
+                    variant={c.variant === 'outline' ? 'outline' : 'gold'}
                     onClick={() => setOpen(false)}
+                    className="w-full"
                   >
                     {c.label}
                   </IntentLink>
                 ))}
+                <p className="pt-1 text-center text-[0.6875rem] text-muted">{site.menuNote}</p>
               </motion.div>
-            </nav>
-          </motion.div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </>

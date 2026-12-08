@@ -75,7 +75,7 @@ export function Routes() {
   const { routes } = site;
 
   return (
-    <section aria-labelledby="routes-title" className="pb-28 md:pb-40">
+    <section id={routes.id} aria-labelledby="routes-title" className="pb-28 md:pb-40">
       <div className="container-wide">
         <Reveal className="text-center">
           <p className="eyebrow text-gold-dark">{routes.eyebrow}</p>
