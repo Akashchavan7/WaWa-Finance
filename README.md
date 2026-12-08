@@ -1,6 +1,6 @@
 # WaWa Finance
 
-Landing page for WaWa Finance, an Indian funding platform: personal and business funding through Wawa Direct, investors, and partner banks and NBFCs.
+Landing page for WaWa Finance, an Indian funding platform: personal and business funding through WaWa Direct, investors, and partner banks and NBFCs.
 
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Framer Motion · Embla Carousel · React Hook Form + Zod.
 
@@ -59,7 +59,6 @@ All photos are from [Unsplash](https://unsplash.com) under the Unsplash License 
 | --- | --- |
 | `hero-portrait.jpg` | [zXR0fNWHDDQ](https://unsplash.com/photos/zXR0fNWHDDQ) |
 | `fund-seekers.jpg` | [dz2ApK93Idc](https://unsplash.com/photos/dz2ApK93Idc) |
-| `investors-bull.jpg` | [wn57cSQ7VzI](https://unsplash.com/photos/wn57cSQ7VzI) |
 | `sector-mobility.jpg` | [PoxO2O9mSW0](https://unsplash.com/photos/PoxO2O9mSW0) |
 | `sector-housing.jpg` | [uNC7v_WerqM](https://unsplash.com/photos/uNC7v_WerqM) |
 | `sector-health.jpg` | [XvxX8QIJv4w](https://unsplash.com/photos/XvxX8QIJv4w) |
