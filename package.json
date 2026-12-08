@@ -1,0 +1,36 @@
+{
+  "name": "wawa-finance-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wawa Finance landing page",
+  "scripts": {
+    "dev": "next dev -p 6900",
+    "build": "next build",
+    "start": "next start -p 6900",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "clsx": "^2.1.1",
+    "framer-motion": "^15.0.1",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}
