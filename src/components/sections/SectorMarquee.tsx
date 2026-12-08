@@ -50,31 +50,45 @@ function VelocityRow({ children, baseVelocity }: { children: ReactNode; baseVelo
   );
 }
 
+const WORDS = ['Invest', 'Fund', 'Grow'];
+
+/** Two tapes tilted against each other (a shallow X that meets at the edge), so both rows stay readable. */
 export function SectorMarquee() {
   const items = site.marquee;
   return (
-    <section aria-label="Sectors we look at" className="on-dark overflow-hidden bg-navy py-14 text-ivory md:py-20">
+    <section
+      aria-label="Sectors we look at"
+      className="relative h-[15rem] overflow-hidden bg-ivory md:h-[21rem]"
+    >
       <p className="sr-only">{items.map((i) => i.label).join(', ')}</p>
-      <div aria-hidden className="space-y-4 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] md:space-y-6">
-        <VelocityRow baseVelocity={-2.2}>
-          {items.map((item) => (
-            <span key={item.label} className="flex items-center gap-5 px-8 md:gap-7 md:px-12">
-              <Icon name={item.icon} className="size-8 text-gold md:size-12" />
-              <span className="font-serif text-5xl md:text-8xl">{item.label}</span>
-              <span className="ml-8 size-2 rotate-45 bg-gold/70 md:ml-12" />
-            </span>
-          ))}
-        </VelocityRow>
-        <VelocityRow baseVelocity={2.2}>
-          {['Invest', 'Fund', 'Grow', 'Invest', 'Fund', 'Grow'].map((w, i) => (
-            <span
-              key={i}
-              className="px-8 font-serif text-5xl text-transparent italic [-webkit-text-stroke:1px_rgba(205,169,104,0.7)] md:px-12 md:text-8xl"
-            >
-              {w} ·
-            </span>
-          ))}
-        </VelocityRow>
+
+      <div aria-hidden className="absolute inset-0 flex items-center justify-center [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)]">
+        {/* Navy tape, tilted up to the right; the two converge and touch at the left edge */}
+        <div className="on-dark absolute left-[-5%] w-[110%] -translate-y-[62%] -rotate-[2deg] bg-navy py-4 text-ivory shadow-[0_30px_60px_-30px_rgba(11,17,30,0.7)] md:py-6">
+          <VelocityRow baseVelocity={-2}>
+            {items.map((item) => (
+              <span key={item.label} className="flex items-center gap-4 px-6 md:gap-5 md:px-9">
+                <Icon name={item.icon} className="size-6 text-gold md:size-9" />
+                <span className="font-serif text-3xl md:text-6xl">{item.label}</span>
+                <span className="ml-6 size-1.5 rotate-45 bg-gold md:ml-9 md:size-2" />
+              </span>
+            ))}
+          </VelocityRow>
+        </div>
+
+        {/* Gold tape, tilted down to the right */}
+        <div className="absolute left-[-5%] w-[110%] translate-y-[62%] rotate-[2deg] bg-gradient-to-r from-[#e3c58c] via-gold to-[#c19a55] py-3 text-navy shadow-[0_24px_50px_-24px_rgba(125,92,34,0.8)] md:py-5">
+          <VelocityRow baseVelocity={2}>
+            {[0, 1, 2, 3].flatMap((r) =>
+              WORDS.map((w) => (
+                <span key={`${r}-${w}`} className="flex items-center gap-6 px-6 md:gap-9 md:px-9">
+                  <span className="font-serif text-3xl italic md:text-6xl">{w}</span>
+                  <span className="size-1.5 rounded-full bg-navy/70 md:size-2" />
+                </span>
+              )),
+            )}
+          </VelocityRow>
+        </div>
       </div>
     </section>
   );
