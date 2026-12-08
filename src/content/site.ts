@@ -44,12 +44,13 @@ export const site = {
 
   nav: [
     { label: 'Home', href: '#top' },
-    { label: 'For Fundraisers', href: '#fundraisers' },
-    { label: 'For Investors', href: '#investors' },
+    { label: 'How it works', href: '#routes' },
     { label: 'Opportunities', href: '#opportunities' },
-    { label: 'About Us', href: '#about' },
+    { label: 'About', href: '#about' },
     { label: 'Contact', href: '#enquire' },
   ],
+
+  menuNote: 'Funding and returns are not guaranteed.',
 
   headerCtas: [
     { label: 'Invest', role: 'investor' as EnquiryRole, variant: 'outline' as const },
@@ -76,9 +77,9 @@ export const site = {
     },
     portraits: [
       {
-        src: '/images/hero-portrait.jpg',
-        alt: 'A smiling professional in a dark blazer and glasses',
-        position: 'center 30%',
+        src: '/images/hero-investor.jpg',
+        alt: 'A confident professional in a navy suit, arms crossed',
+        position: 'center 20%',
       },
       {
         src: '/images/hero-portrait-2.jpg',
@@ -128,6 +129,7 @@ export const site = {
     'Every ambition deserves a serious conversation. We bring capital, investors and lending partners to one table, and we tell you the terms and the risks plainly.',
 
   routes: {
+    id: 'routes',
     eyebrow: 'Three routes',
     title: 'Choose how you are funded.',
     items: [
@@ -157,6 +159,7 @@ export const site = {
     eyebrow: 'Explore opportunities',
     title: "Invest in What's Next",
     note: 'Illustrative sectors only. Not an offer or solicitation to invest.',
+    hint: 'Drag, scroll sideways or use the arrow keys. Press Enter to open.',
     cta: 'Register interest',
     items: [
       {
@@ -229,6 +232,7 @@ export const site = {
       { icon: 'shield' as IconName, label: 'Risks stated plainly' },
     ],
     banner: "Built for India's ambition.",
+    cta: 'Talk to us',
     image: { src: '/images/gateway-of-india.jpg', alt: 'The Gateway of India in Mumbai against an open sky' },
   },
 

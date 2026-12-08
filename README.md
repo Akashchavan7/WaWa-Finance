@@ -57,7 +57,7 @@ All photos are from [Unsplash](https://unsplash.com) under the Unsplash License 
 
 | File | Unsplash photo |
 | --- | --- |
-| `hero-portrait.jpg` | [zXR0fNWHDDQ](https://unsplash.com/photos/zXR0fNWHDDQ) |
+| `hero-investor.jpg` | [hlU9Pg588ig](https://unsplash.com/photos/hlU9Pg588ig) (Gruescu Ovidiu) |
 | `fund-seekers.jpg` | [dz2ApK93Idc](https://unsplash.com/photos/dz2ApK93Idc) |
 | `sector-mobility.jpg` | [PoxO2O9mSW0](https://unsplash.com/photos/PoxO2O9mSW0) |
 | `sector-housing.jpg` | [uNC7v_WerqM](https://unsplash.com/photos/uNC7v_WerqM) |
